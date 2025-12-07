@@ -1,0 +1,37 @@
+{
+  "serial": {
+    "port": "COM10",
+    "baud_rate": 115200
+  },
+  "debug": {
+    "serial_logs": true,
+    "raw_gxgy": false
+  },
+  "telemetry": {
+    "send_telemetry": true,
+    "tx_rate_hz": 20
+  },
+  "modules": {
+    "handbrake_enabled": true,
+    "manual_tx_enabled": false,
+    "keyboard_sim_enabled": false
+  },
+  "wheel": {
+    "angle_min": -450,
+    "angle_max": 450,
+    "deadzone_deg": 0.5,
+    "steer_gain": 3
+  },
+  "game": {
+    "selected_game": "F1",
+    "gear_y_map": {
+      "up_max": 125,
+      "down_min": 140
+    },
+    "invert_gx": true,
+    "x_right_max": 104,
+    "x_center_min": 110,
+    "x_center_max": 132,
+    "x_left_min": 138
+  }
+}

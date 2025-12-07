@@ -4,6 +4,7 @@ import time
 import re
 import sys
 import vgamepad as vg
+import config
 from dataclasses import dataclass
 from typing import Optional
 from telemetry_sources import F1TelemetryReader, ACCTelemetryReader
@@ -14,32 +15,7 @@ print(f"SIM RACE BOX ver. {VERSION}", flush=True)
 # =========================================================
 # Configuration
 # =========================================================
-SERIAL_PORT = "COM10"
-BAUD_RATE = 115200
-DEBUG_SERIAL_LOGS = False
-DEBUG_RAW_GXGY = False
-SEND_TELEMETRY = True  # Enable serial telemetry output
-TX_RATE_HZ = 20  # Frequency of telemetry transmission (20 Hz = every 50ms)
 
-# Module toggles
-HANDBRAKE_ENABLED = False
-MANUAL_TX_ENABLED = False
-
-ANGLE_MIN = -450.0
-ANGLE_MAX = 450.0
-ANGLE_DEADZONE_DEG = 0.5
-STEER_GAIN = 3
-KEYBOARD_SIM_ENABLED = True
-
-SELECTED_GAME = "F1"  # or "ACC"
-
-# Manual transmission thresholds (0..255)
-GEAR_Y_MAP = {"up_max": 125, "down_min": 140}
-INVERT_GX = True
-X_RIGHT_MAX = 104
-X_CENTER_MIN = 110
-X_CENTER_MAX = 132
-X_LEFT_MIN = 138
 
 # Keyboard
 try:
@@ -99,8 +75,8 @@ button_map = {
 # Serial initialization
 # =========================================================
 try:
-    ser = serial.Serial(SERIAL_PORT, BAUD_RATE, timeout=1)
-    _log(f"[INFO] Serial open on {SERIAL_PORT} @ {BAUD_RATE}.")
+    ser = serial.Serial(config.SERIAL_PORT, config.BAUD_RATE, timeout=1)
+    _log(f"[INFO] Serial open on {config.SERIAL_PORT} @ {config.BAUD_RATE}.")
 except Exception as e:
     print(f"[ERROR] Unable to open serial port: {e}", flush=True)
     sys.exit(1)
@@ -133,11 +109,16 @@ def update_gamepad(throttle=None, brake=None, steer_angle=None):
 
     # --- Steering axis ---
     if steer_angle is not None:
-        ax_raw = steer_angle if abs(steer_angle) >= ANGLE_DEADZONE_DEG else 0.0
-        ax = clamp(ax_raw * STEER_GAIN, ANGLE_MIN, ANGLE_MAX)
+        if abs(steer_angle) >= config.ANGLE_DEADZONE_DEG:
+            ax_raw = steer_angle
+        else:
+            ax_raw = 0.0
+        ax = clamp(ax_raw * config.STEER_GAIN,
+                   config.ANGLE_MIN,
+                   config.ANGLE_MAX)
 
         # Normalize to -32768 .. 32767
-        norm = (ax - ANGLE_MIN) / (ANGLE_MAX - ANGLE_MIN)
+        norm = (ax - config.ANGLE_MIN) / (config.ANGLE_MAX - config.ANGLE_MIN)
         x_val = int(norm * 65535) - 32768
         x_val = clamp(x_val, -32768, 32767)
 
@@ -177,7 +158,7 @@ def press_instant_buttons(buttons, hold_s=0.08):
 
 def kb_press(keyname):
     """Simulates a keyboard key press (if enabled)."""
-    if KEYBOARD_SIM_ENABLED and _kb_ok:
+    if config.KEYBOARD_SIM_ENABLED and _kb_ok:
         try:
             kb.press(keyname)
             _log(f"[KB] Pressed key {keyname}")
@@ -190,7 +171,7 @@ def kb_press(keyname):
 def handle_handbrake(hb_bit):
     """Triggers handbrake if enabled."""
     global last_hb_bit
-    if not HANDBRAKE_ENABLED:
+    if not config.HANDBRAKE_ENABLED:
         return
     if hb_bit == 1 and last_hb_bit == 0:
         kb_press("space")
@@ -206,33 +187,33 @@ def gear_from_gx_gy(gx, gy):
       - row: "up" | "down" | "mid"
       - column: "left" | "center" | "right" | "mid"
     """
-    if not MANUAL_TX_ENABLED:
+    if not config.MANUAL_TX_ENABLED:
         return 0, "off", "off"
 
     # Determine shift row
-    if gy <= GEAR_Y_MAP["up_max"]:
+    if gy <= config.GEAR_Y_MAP["up_max"]:
         row = "up"
-    elif gy >= GEAR_Y_MAP["down_min"]:
+    elif gy >= config.GEAR_Y_MAP["down_min"]:
         row = "down"
     else:
         return 0, "mid", "mid"
 
     # Determine column depending on inversion
-    if INVERT_GX:
-        if gx <= X_RIGHT_MAX:
+    if config.INVERT_GX:
+        if gx <= config.X_RIGHT_MAX:
             col = "right"
-        elif X_CENTER_MIN <= gx <= X_CENTER_MAX:
+        elif config.X_CENTER_MIN <= gx <= config.X_CENTER_MAX:
             col = "center"
-        elif gx >= X_LEFT_MIN:
+        elif gx >= config.X_LEFT_MIN:
             col = "left"
         else:
             return 0, row, "mid"
     else:
-        if gx >= X_LEFT_MIN:
+        if gx >= config.X_LEFT_MIN:
             col = "left"
-        elif X_CENTER_MIN <= gx <= X_CENTER_MAX:
+        elif config.X_CENTER_MIN <= gx <= config.X_CENTER_MAX:
             col = "center"
-        elif gx <= X_RIGHT_MAX:
+        elif gx <= config.X_RIGHT_MAX:
             col = "right"
         else:
             return 0, row, "mid"
@@ -255,7 +236,7 @@ def maybe_log_raw_gxy(gx, gy, interval_s=0.1):
     Prints raw GX / GY values periodically for debugging.
     Controlled by DEBUG_RAW_GXGY flag.
     """
-    if not DEBUG_RAW_GXGY:
+    if not config.DEBUG_RAW_GXGY:
         return
     global _last_raw_print
     now = time.time()
@@ -370,7 +351,7 @@ def serial_reader():
             raw = ser.readline().decode("utf-8", errors="ignore").strip()
             if not raw:
                 continue
-            if DEBUG_SERIAL_LOGS:
+            if config.DEBUG_SERIAL_LOGS:
                 _log(f"[SERIAL] {raw}")
 
             m = pattern.match(raw)
@@ -420,10 +401,10 @@ def serial_reader():
             if to_press:
                 press_instant_buttons(to_press)
 
-            if HANDBRAKE_ENABLED:
+            if config.HANDBRAKE_ENABLED:
                 handle_handbrake(1 if hb_bit == 1 else 0)
 
-            if MANUAL_TX_ENABLED:
+            if config.MANUAL_TX_ENABLED:
                 gear_idx, row, col = gear_from_gx_gy(
                     clamp(gx, 0, 255), clamp(gy, 0, 255)
                 )
@@ -454,11 +435,11 @@ t.start()
 
 reader = None
 try:
-    if SELECTED_GAME.upper() == "F1":
+    if config.SELECTED_GAME.upper() == "F1":
         reader = F1TelemetryReader(port=20777)
         reader.start()
         _log("[TEL] F1 24 reader started (UDP 20777).")
-    elif SELECTED_GAME.upper() == "ACC":
+    elif config.SELECTED_GAME.upper() == "ACC":
         reader = ACCTelemetryReader()
         reader.start()
         _log("[TEL] ACC reader started (shared memory).")
@@ -487,9 +468,9 @@ try:
         )
 
         # Periodic telemetry send to Arduino (PC -> Arduino)
-        if SEND_TELEMETRY:
+        if config.SEND_TELEMETRY:
             now = time.time()
-            if now - last_tx >= (1.0 / TX_RATE_HZ):
+            if now - last_tx >= (1.0 / config.TX_RATE_HZ):
                 last_tx = now
 
                 frame = None

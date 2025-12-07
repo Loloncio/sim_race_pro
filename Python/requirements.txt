@@ -1,0 +1,3 @@
+vgamepad
+pyserial
+pywebview

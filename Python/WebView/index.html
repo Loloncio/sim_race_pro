@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" type="image/x-icon" href="imgs/logoLight.ico" />
+		<title>SimRacePro</title>
+		<link rel="stylesheet" href="css/main.css" />
+		<link rel="stylesheet" href="css/buttons.css" />
+		<link rel="stylesheet" href="css/inputs.css" />
+	</head>
+	<body>
+		<div class="app-root">
+			<div class="card">
+				<div class="header">
+					<img
+						src="imgs/logoLight.webp"
+						alt="SimRacePro Logo"
+						class="logo"
+					/>
+				</div>
+				<div id="view-selector">
+                    <span class="subtitle">Configuration: </span>
+					<div class="row">
+						<input
+							type="checkbox"
+							id="DebugMode"
+							class="toggle-input"
+						/>
+						<label for="DebugMode" class="toggle-label"></label>
+						<span>Debug Mode</span>
+						<select class="port-select" id="COMPort"></select>
+						<label for="COMPort"> COM Port</label>
+					</div>
+                    <span class="subtitle">Modules: </span>
+                    <div class="row">
+                        <input
+							type="checkbox"
+							id="Handbrake"
+							class="toggle-input"
+						/>
+						<label for="Handbrake" class="toggle-label"></label>
+						<span>Handbrake</span>
+                        <input
+							type="checkbox"
+							id="Manual"
+							class="toggle-input"
+						/>
+						<label for="Manual" class="toggle-label"></label>
+						<span>Manual TX</span>
+                        <input
+							type="checkbox"
+							id="Keyboard"
+							class="toggle-input"
+						/>
+						<label for="Keyboard" class="toggle-label"></label>
+						<span>Keyboard Sim</span>
+                    </div>
+					<div class="footer-row">
+						<button class="btn btn-neutral" id="btn-close">
+							Close
+						</button>
+						<div class="play-buttons">
+							<button class="btn btn-primary btn-stop" id="btn-stop">
+								STOP
+							</button>
+							<button class="btn btn-primary" id="btn-play">
+								PLAY
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div id="toast" class="toast"></div>
+		<script src="main.js"></script>
+	</body>
+</html>

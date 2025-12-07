@@ -1,0 +1,130 @@
+:root {
+	--bg-main: #111827;
+	--bg-card: #1f2933;
+	--fg-main: #f9fafb;
+	--fg-muted: #9ca3af;
+	--accent: #60a5fa;
+	--accent-hover: #3b82f6;
+	--secondary: #1d4ed8;
+	--secondary-hover: #1e40af;
+	--neutral: #4b5563;
+	--neutral-hover: #6b7280;
+	--border-radius: 18px;
+	--transition-fast: 0.15s ease-out;
+}
+
+@font-face {
+	font-family: "Montserrat";
+	src: url("fonts/Montserrat.ttf") format("truetype");
+	font-weight: normal;
+	font-style: normal;
+}
+
+select {
+	-webkit-appearance: none;
+	appearance: none;
+	border: none;
+	outline: none;
+}
+* {
+	box-sizing: border-box;
+	font-family: "Montserrat", sans-serif;
+}
+
+body {
+	margin: 0;
+	background: radial-gradient(circle at top left, #1f2937, #020617);
+	color: var(--fg-main);
+	-webkit-font-smoothing: antialiased;
+}
+
+.app-root {
+	height: 100vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.card {
+	background: rgba(15, 23, 42, 0.96);
+	border-radius: 24px;
+	padding: 32px 36px;
+	box-shadow: 0 24px 80px rgba(15, 23, 42, 0.75);
+	max-width: 720px;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+.header {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	align-content: center;
+}
+.logo {
+	width: 50%;
+}
+.title {
+	font-size: 28px;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.subtitle {
+	margin-top: 4px;
+	font-size: 18px;
+	color: var(--fg-muted);
+}
+
+#view-selector {
+	display: flex;
+	align-items: center;
+	flex-direction: column;
+	gap: 30px;
+}
+.row {
+	display: flex;
+	gap: 16px;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.button-row {
+	display: flex;
+	justify-content: center;
+	gap: 20px;
+	flex-wrap: wrap;
+}
+
+.footer-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 200px;
+	flex-wrap: wrap;
+}
+
+.toast {
+	position: fixed;
+	bottom: 18px;
+	right: 18px;
+	background: #111827;
+	color: #e5e7eb;
+	padding: 10px 14px;
+	border-radius: 999px;
+	font-size: 13px;
+	box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+	opacity: 0;
+	transform: translateY(10px);
+	pointer-events: none;
+	transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+	z-index: 1000;
+}
+
+.toast.show {
+	opacity: 1;
+	transform: translateY(0);
+}
